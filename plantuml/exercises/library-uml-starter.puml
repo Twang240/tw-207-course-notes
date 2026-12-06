@@ -7,9 +7,12 @@ hide empty members
 ' specification — items, books, DVDs, reference-only items, members, librarians,
 ' and holds.
 '
-' Define each type as a box, then connect them with the right arrows. One box
-' (Item) is filled in as an example — decide on the rest yourself. There is more
-' than one defensible answer.
+' One possible design: shared item identity lives in Item, borrowing state in
+' LoanableItem, and catalogue-number uniqueness in Catalogue.addItem.
+' Book and DVD set loanPeriodDays to 21 and 7 respectively when constructed.
+' ReferenceItem does not realize Borrowable and has no borrow/hold operations.
+' Member and Librarian are separate roles: the specification supplies no shared
+' state or behaviour requiring a Person superclass.
 '
 ' PlantUML cheat-sheet:
 '   interface Name { + method() : Type }
@@ -23,23 +26,93 @@ hide empty members
 abstract class Item {
   - title : String
   - catalogueNumber : String
+  # Item(title : String, catalogueNumber : String)
   + getTitle() : String
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+abstract class LoanableItem {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  - borrower : Member
+  - holds : List<Hold>
+  # LoanableItem(title : String, catalogueNumber : String, loanPeriodDays : int)
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem {
+  + ReferenceItem(title : String, catalogueNumber : String)
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + Member(memberNumber : String)
+  + getMemberNumber() : String
+  + login(memberNumber : String) : boolean
+  + borrow(item : LoanableItem) : void
+  + placeHold(item : LoanableItem) : Hold
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+class Hold {
+  - member : Member
+  - item : LoanableItem
+  + Hold(member : Member, item : LoanableItem)
+  + getMember() : Member
+  + getItem() : LoanableItem
+}
+
+Item <|-- LoanableItem
+Item <|-- ReferenceItem
+LoanableItem <|-- Book
+LoanableItem <|-- DVD
+Borrowable <|.. LoanableItem
+Catalogue o--> "*" Item : catalogue
+Librarian --> Catalogue : addItem
+Librarian --> Member : waiveLateFee
+Member --> LoanableItem : borrow / placeHold
+LoanableItem --> Member : borrower
+LoanableItem o--> "*" Hold : hold queue
+Hold --> Member : placed by
+Hold --> LoanableItem : for item
+
+' Scenario: Member.placeHold delegates to LoanableItem.placeHold. The item
+' checks isOnLoan, then creates a Hold linking this item and the member and
+' appends it to holds. Rejecting an available item must not create a Hold.
+' Placing a hold leaves onLoan unchanged; borrow/returnItem manage that state.
+' Trade-off: Catalogue could instead track loans centrally, but every loan
+' lookup would then need that collaborator. Keeping state in LoanableItem
+' keeps reference-only items free of borrowing state and operations.
 
 @enduml

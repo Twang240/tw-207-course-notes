@@ -1,15 +1,18 @@
-import java.awt.FlowLayout;
-import javax.swing.*;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 
 /**
  * Exercise (Chapter 4: GUIs with Swing) — matching a layout.
  *
- * Press ▶ on {@code main} to open the window. Right now every component is
- * crammed into a single row. Rearrange the components in {@link #buildForm()} —
- * using nested panels and layout managers (see 4.2) — so the window matches the
- * target screenshot in the notes: the two labelled text fields stacked
- * vertically, with the "Submit" and "Cancel" buttons centred in a row beneath
- * them.
+ * Press ▶ on {@code main} to open the window. Nested panels and layout managers
+ * (see 4.2) arrange the two labelled text fields vertically, with the "Submit"
+ * and "Cancel" buttons centred in a row beneath them, matching the target
+ * screenshot in the notes.
  *
  * There is no automated test for this exercise: you check it by running it and
  * comparing with the picture. See "4.5 Testing UI code" for why UI layout is
@@ -21,39 +24,30 @@ import javax.swing.*;
 public class RegistrationForm {
 
   /**
-   * Builds the form panel. Change the layout here — the components you need are
-   * all present, but they are arranged in a single row rather than stacked.
+   * Builds two labelled input rows above a centred row of buttons.
    *
    * @return the form's root panel
    */
 
-  @SuppressWarnings({"checkstyle:Indentation", "checkstyle:VariableDeclarationUsageDistance", "checkstyle:LineLength"})
   public static JPanel buildForm() {
-      /** adding in individual panels */
-      JPanel namePanel = new JPanel();
-      namePanel.add(new JLabel("First name:"));
-      namePanel.add(new JTextField(12));
+    JPanel namePanel = new JPanel();
+    namePanel.add(new JLabel("First name:"));
+    namePanel.add(new JTextField(12));
 
-      JPanel lastNamePanel = new JPanel();
-      namePanel.add(new JLabel("Last name:"));
-      namePanel.add(new JTextField(12));
+    JPanel lastNamePanel = new JPanel();
+    lastNamePanel.add(new JLabel("Last name:"));
+    lastNamePanel.add(new JTextField(12));
 
-      JButton submit = new JButton("Submit");
-      JButton cancel = new JButton("Cancel");
+    JPanel buttonPanel = new JPanel();
+    buttonPanel.add(new JButton("Submit"));
+    buttonPanel.add(new JButton("Cancel"));
 
-      /** combining onto main frame */
-      JPanel mainPanel = new JPanel();
-      mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
-      mainPanel.add(namePanel);
-      mainPanel.add(lastNamePanel);
-      mainPanel.add(submit);
-      mainPanel.add(cancel);
-      return mainPanel;
-
-
-      /** By default, `JPanel` contents flow left to right. You can set a `JPanel` to display its contents vertically instead.
-       Here, we create the main `JPanel`, set its layout to vertical (on the Y axis), and add the three nested `JPanel`s.
-       */
+    JPanel mainPanel = new JPanel();
+    mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+    mainPanel.add(namePanel);
+    mainPanel.add(lastNamePanel);
+    mainPanel.add(buttonPanel);
+    return mainPanel;
   }
 
   /** Shows the form in a window so you can compare it with the target picture. */

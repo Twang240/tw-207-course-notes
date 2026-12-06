@@ -1,6 +1,3 @@
-import static java.lang.String.valueOf;
-import static java.lang.StringUTF16.charAt;
-
 /**
  * Exercise (Chapter 1: Introduction to Java) — while loops and integer
  * arithmetic.
@@ -23,16 +20,16 @@ public class DigitSum {
      * @param n any int
      * @return the sum of its decimal digits
      */
-    @SuppressWarnings({"checkstyle:Indentation", "checkstyle:WhitespaceAround"})
     public static int digitSum(int n) {
-        // TODO: complete
-        if (n < 0){
-            String sn = String.valueOf(n);
-            int acc = 0;
-            for (int x = 0; x < sn.length(); x++){
-                acc += (int) sn.charAt(x);
+        int sum = 0;
+        while (n != 0) {
+            int digit = n % 10;
+            if (digit < 0) {
+                digit = -digit;
             }
+            sum += digit;
+            n /= 10;
         }
-        return 0;
+        return sum;
     }
 }
