@@ -11,15 +11,17 @@ import java.util.Locale;
  * {@code OrderSummaryTest} must <strong>still pass</strong>. That is the whole
  * point of refactoring: behaviour is preserved, design improves.
  *
- * <p>Refactoring techniques used in this exercise:
+ * <p>Refactorings to apply (see the {@code // TODO} markers in the body):
  *
  * <ul>
  *   <li><em>Extract Method</em> (13.2) — the report-building block at the end is
  *       a separate job and belongs in its own method; so is the per-item line
  *       formatting.
- *   <li><em>Split Loop</em> (13.5) — totalling prices and counting premium items
- *       are separate jobs. Give each its own loop and helper method.
- *   <li><em>Slide Statements</em> (13.6) — place each accumulator declaration
+ *   <li><em>Split Loop</em> (13.5) — one loop currently does two unrelated jobs
+ *       (totalling prices and counting premium items). Split it into two loops,
+ *       each doing one thing, then consider extracting each into its own method.
+ *   <li><em>Slide Statements</em> (13.6) — several accumulator variables are
+ *       declared far above the code that uses them. Slide each declaration down
  *       next to its first use so related code sits together.
  *   <li><em>Replace magic numbers with named constants</em> — {@code 0.13},
  *       {@code 200.0}, {@code 0.10} and {@code 100.0} appear as bare literals.

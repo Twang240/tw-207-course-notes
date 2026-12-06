@@ -50,7 +50,7 @@ public class Box<T> {
    * @return whichever of a and b is greater (a if they are equal)
    */
   public static <T extends Comparable<T>> T max(T a, T b) {
-    if (a.compareTo(b) < 0) {
+    if (a.compareTo(b) < 1) {
       return b;
     }
     return a;

@@ -27,9 +27,14 @@ public class Robot {
    * @param name this Robot's name
    */
   public Robot(String name) {
-    this.id = count;
-    this.name = name;
-    count += 1;
+    int id1;
+    id1 = count;
+    if (count == 0){
+      id1 += 1;
+    }
+      this.id = id1;
+      this.name = name;
+      count += 1;
   }
 
   /**

@@ -164,30 +164,39 @@ public class NumberTriangle {
    * @throws IOException may naturally occur if an issue reading the file occurs
    */
   public static NumberTriangle loadTriangle(String fname) throws IOException {
-    try (BufferedReader br = Files.newBufferedReader(Path.of(fname))) {
-      NumberTriangle top = null;
-      NumberTriangle[] previousRow = null;
-      String line = br.readLine();
-      while (line != null) {
-        String[] numbers = line.trim().split("\\s+");
-        NumberTriangle[] row = new NumberTriangle[numbers.length];
-        for (int index = 0; index < numbers.length; index++) {
-          row[index] = new NumberTriangle(Integer.parseInt(numbers[index]));
-        }
+    // Open the file and get a BufferedReader object, whose methods are convenient
+    // to work with when reading a file line by line. See the file-reading section
+    // of the "APIs, JSON, and Files" chapter.
+    BufferedReader br = Files.newBufferedReader(Path.of(fname));
 
-        if (previousRow == null) {
-          top = row[0];
-        } else {
-          for (int index = 0; index < previousRow.length; index++) {
-            previousRow[index].setLeft(row[index]);
-            previousRow[index].setRight(row[index + 1]);
-          }
-        }
-        previousRow = row;
-        line = br.readLine();
+    NumberTriangle[] previousRow = null;
+
+    // We need to return the top of the NumberTriangle, so here is a variable for it.
+    NumberTriangle top = null;
+
+    String line = br.readLine();
+    while (line != null) {
+      String[] numbers = line.split(" ");
+      NumberTriangle[] row = new NumberTriangle[numbers.length];
+      for (int index = 0; index < numbers.length; index++) {
+        row[index] = new NumberTriangle(Integer.parseInt(numbers[index]));
       }
-      return top;
+
+      if (previousRow == null) {
+        top = row[0];
+      } else {
+        for (int index = 0; index < previousRow.length; index++) {
+          previousRow[index].setLeft(row[index]);
+          previousRow[index].setRight(row[index + 1]);
+        }
+      }
+      previousRow = row;
+
+      // read the next line
+      line = br.readLine();
     }
+    br.close();
+    return top;
   }
 
   /**
